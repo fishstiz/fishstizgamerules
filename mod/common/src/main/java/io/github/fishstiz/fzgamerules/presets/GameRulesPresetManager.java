@@ -4,8 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import io.github.fishstiz.fzgamerules.FZGameRules;
 import io.github.fishstiz.fzgamerules.utils.CachedSupplier;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FileUtil;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -46,15 +44,12 @@ public final class GameRulesPresetManager {
 
         return presets;
     });
-    private final PresetIconCache iconCache;
 
-    public GameRulesPresetManager(TextureManager textureManager) {
-        iconCache = new PresetIconCache(DIRECTORY, textureManager);
+    public GameRulesPresetManager() {
     }
 
     public void refreshPresets() {
         presets.invalidateCache();
-        iconCache.invalidate();
     }
 
     public Optional<GameRulesPreset> getPreset(String id) {
@@ -63,10 +58,6 @@ public final class GameRulesPresetManager {
 
     public List<GameRulesPreset> getPresets() {
         return presets.get().values().stream().toList();
-    }
-
-    public Identifier getIcon(GameRulesPreset preset) {
-        return iconCache.get(preset.getId());
     }
 
     public GameRulesPreset createPreset(String name, String description, GameRules gameRules) throws IOException {
@@ -87,7 +78,6 @@ public final class GameRulesPresetManager {
     public void deletePreset(GameRulesPreset preset) {
         String id = preset.getId();
         presets.get().remove(id);
-        iconCache.remove(id);
         dirty.remove(preset);
 
         try {

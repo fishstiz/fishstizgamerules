@@ -13,6 +13,7 @@ import io.github.fishstiz.fzgamerules.inject.RuleListContext;
 import io.github.fishstiz.fzgamerules.inject.mixin.AbstractGameRulesScreenAccess;
 import io.github.fishstiz.fzgamerules.presets.GameRulesPreset;
 import io.github.fishstiz.fzgamerules.presets.GameRulesPresetManager;
+import io.github.fishstiz.fzgamerules.presets.PresetIconCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -74,7 +75,8 @@ public final class GameRulesPresetDialog {
             GameRules gameRules,
             Consumer<GameRulesPreset> onSelect
     ) {
-        GameRulesPresetManager manager = new GameRulesPresetManager(textureManager);
+        PresetIconCache iconCache = new PresetIconCache(GameRulesPresetManager.DIRECTORY, textureManager);
+        GameRulesPresetManager manager = new GameRulesPresetManager();
 
         FZLayoutList presetList = FZLayoutList.builder()
                 .contentPadding(SPACING)
@@ -96,7 +98,7 @@ public final class GameRulesPresetDialog {
                         FZFlexLayout layout = e.layout().child(FZFlexLayout.horizontal().spacing(SPACING));
                         layout.defaultChildSettings().alignVerticallyMiddle();
 
-                        RenderableRectangle icon = createPresetIcon(preset, manager);
+                        RenderableRectangle icon = createPresetIcon(preset, iconCache);
                         layout.child(FZIconButton.builder(icon)
                                 .icon(createSelectIcon(layout))
                                 .size(ICON_SIZE, ICON_SIZE)
@@ -128,6 +130,7 @@ public final class GameRulesPresetDialog {
                                         screen,
                                         e.target(),
                                         manager,
+                                        iconCache,
                                         gameRules,
                                         preset,
                                         icon
@@ -139,7 +142,7 @@ public final class GameRulesPresetDialog {
                 })
                 .build();
 
-        gui.setScreen(new ModalScreen(screen, PRESETS_TEXT, createListLayout(gui, screen, manager, gameRules, presetList)));
+        gui.setScreen(new ModalScreen(screen, PRESETS_TEXT, createListLayout(gui, screen, manager, iconCache, gameRules, presetList)));
     }
 
     private static WidgetElements createSelectIcon(Layout layout) {
@@ -155,12 +158,19 @@ public final class GameRulesPresetDialog {
         );
     }
 
-    private static RenderableRectangle createPresetIcon(GameRulesPreset preset, GameRulesPresetManager manager) {
+    private static RenderableRectangle createPresetIcon(GameRulesPreset preset, PresetIconCache iconCache) {
         return (graphics, left, top, width, height, _, _, _) ->
-                GuiGraphicsUtils.texture(graphics, manager.getIcon(preset), left, top, width, height);
+                GuiGraphicsUtils.texture(graphics, iconCache.get(preset.getId()), left, top, width, height);
     }
 
-    private static FZLayout createListLayout(Gui gui, Screen screen, GameRulesPresetManager manager, GameRules gameRules, FZLayoutList presetList) {
+    private static FZLayout createListLayout(
+            Gui gui,
+            Screen screen,
+            GameRulesPresetManager manager,
+            PresetIconCache iconCache,
+            GameRules gameRules,
+            FZLayoutList presetList
+    ) {
         FZFlexLayout layout = FZFlexLayout.vertical().maxWidth(WIDTH).spacing(SPACING);
         FZFlexLayout header = layout.child(FZFlexLayout.horizontal().spacing(SPACING), layout.flexChildHorizontalSettings());
 
@@ -174,6 +184,7 @@ public final class GameRulesPresetDialog {
                         screen,
                         presetList,
                         manager,
+                        iconCache,
                         gameRules,
                         null,
                         null
@@ -185,6 +196,7 @@ public final class GameRulesPresetDialog {
                 .icon(REFRESH_SPRITE)
                 .onPress(() -> {
                     manager.refreshPresets();
+                    iconCache.invalidate();
                     presetList.refreshEntries();
                 })
                 .build());
@@ -217,6 +229,7 @@ public final class GameRulesPresetDialog {
             Screen screen,
             FZLayoutList presetList,
             GameRulesPresetManager manager,
+            PresetIconCache iconCache,
             GameRules gameRules,
             @Nullable GameRulesPreset preset,
             @Nullable RenderableRectangle icon
@@ -238,11 +251,13 @@ public final class GameRulesPresetDialog {
                     .icon(DELETE_SPRITE)
                     .onPress(() -> {
                         manager.deletePreset(preset);
+                        iconCache.remove(preset.getId());
                         presetList.refreshEntries();
                         gui.setScreen(new ModalScreen(screen, PRESETS_TEXT, createListLayout(
                                 gui,
                                 screen,
                                 manager,
+                                iconCache,
                                 gameRules,
                                 presetList
                         )));
@@ -285,7 +300,7 @@ public final class GameRulesPresetDialog {
                 ModalScreen presetsModal = new ModalScreen(
                         screen,
                         PRESETS_TEXT,
-                        createListLayout(gui, screen, manager, gameRules, presetList)
+                        createListLayout(gui, screen, manager, iconCache, gameRules, presetList)
                 );
                 gui.setScreen(presetsModal);
                 if (focused) {
@@ -347,7 +362,7 @@ public final class GameRulesPresetDialog {
                     ModalScreen presetsModal = new ModalScreen(
                             screen,
                             PRESETS_TEXT,
-                            createListLayout(gui, screen, manager, gameRules, presetList)
+                            createListLayout(gui, screen, manager, iconCache, gameRules, presetList)
                     );
                     gui.setScreen(presetsModal);
                     if (focused) {
