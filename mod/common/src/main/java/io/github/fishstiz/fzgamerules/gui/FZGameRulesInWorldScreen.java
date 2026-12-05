@@ -5,6 +5,7 @@ import io.github.fishstiz.fidgetz.v0.gui.components.*;
 import io.github.fishstiz.fidgetz.v0.gui.components.events.FZHoverableContainer;
 import io.github.fishstiz.fidgetz.v0.gui.components.events.FZHoverableElement;
 import io.github.fishstiz.fidgetz.v0.gui.layouts.FZLayout;
+import io.github.fishstiz.fidgetz.v0.utils.GuiHooks;
 import io.github.fishstiz.fzgamerules.inject.GameRulesScreenContext;
 import io.github.fishstiz.fzgamerules.inject.RuleEntryContext;
 import io.github.fishstiz.fzgamerules.inject.RuleListContext;
@@ -71,7 +72,7 @@ public class FZGameRulesInWorldScreen extends InWorldGameRulesScreen implements 
 
         LoadingDotsWidget loadingDotsWidget = getLoadingDotsWidget();
         if (loadingDotsWidget != null) {
-            addRenderableOnly(loadingDotsWidget);
+            GuiHooks.addRenderableOnly(this, loadingDotsWidget);
         }
 
         repositionElements();
@@ -169,9 +170,9 @@ public class FZGameRulesInWorldScreen extends InWorldGameRulesScreen implements 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        fidgetz$updateHovered(mouseX, mouseY);
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        fidgetz$updateHovered(graphics.mouseX(), graphics.mouseY());
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -344,12 +345,11 @@ public class FZGameRulesInWorldScreen extends InWorldGameRulesScreen implements 
         }
 
         @Override
-        protected void extractItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, RuleEntry entry) {
+        protected void extractItem(GuiGraphicsExtractor graphics, RuleEntry entry) {
             RuleEntryContext ctx = (RuleEntryContext) entry;
             ctx.fzgamerules$extractHoverBackground(graphics, this, getHovered(), entry);
-            super.extractItem(graphics, mouseX, mouseY, a, entry);
-            ctx.fzgamerules$extractResetButton(graphics, mouseX, mouseY, a, gameRules, this, entry);
-
+            super.extractItem(graphics, entry);
+            ctx.fzgamerules$extractResetButton(graphics, gameRules, this, entry);
         }
     }
 }

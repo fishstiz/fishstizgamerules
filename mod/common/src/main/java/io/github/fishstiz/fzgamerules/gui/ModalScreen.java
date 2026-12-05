@@ -43,10 +43,10 @@ public class ModalScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        backgroundScreen.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        backgroundScreen.extractBackground(graphics);
         graphics.nextStratum();
-        backgroundScreen.extractRenderState(graphics, -1, -1, a);
+        graphics.extractWithoutMouse(() -> backgroundScreen.extractRenderState(graphics));
         graphics.nextStratum();
         extractBlurredBackground(graphics);
 

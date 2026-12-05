@@ -73,9 +73,6 @@ public interface RuleEntryContext {
 
     default void fzgamerules$extractResetButton(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float a,
             GameRules gameRules,
             AbstractGameRulesScreen.RuleList ruleList,
             AbstractGameRulesScreen.RuleEntry entry
@@ -89,7 +86,7 @@ public interface RuleEntryContext {
             }
 
             updateResetButton(resetButton, ruleList, entry);
-            resetButton.extractRenderState(graphics, mouseX, mouseY, a);
+            resetButton.extractRenderState(graphics);
         }
     }
 

@@ -3,8 +3,9 @@ package io.github.fishstiz.fzgamerules.presets;
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.fishstiz.fzgamerules.FZGameRules;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
@@ -48,9 +49,7 @@ public class PresetIconCache {
             return getFallback(id);
         }
 
-        try (InputStream stream = Files.newInputStream(path)) {
-            NativeImage image = NativeImage.read(stream);
-
+        try (InputStream stream = Files.newInputStream(path); NativeImage image = NativeImage.read(stream)) {
             Identifier icon = FZGameRules.id(
                     "preset/"
                     + Util.sanitizeName(id, Identifier::validPathChar)
@@ -59,7 +58,7 @@ public class PresetIconCache {
                     + "/icon"
             );
 
-            textureManager.register(icon, new DynamicTexture(icon::toString, image));
+            textureManager.registerProvider(icon, new ExternalTextureProvider(TextureResources.from2dImage(icon::toString, image)));
             cache.put(id, icon);
             return icon;
         } catch (IOException e) {

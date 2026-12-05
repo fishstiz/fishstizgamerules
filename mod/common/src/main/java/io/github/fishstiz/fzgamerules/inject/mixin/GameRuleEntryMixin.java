@@ -86,7 +86,7 @@ abstract class GameRuleEntryMixin extends RuleEntryMixin {
     @Unique
     private boolean fzgamerules$isMouseOverWithSlack(double mx, double my) {
         if (this.fzgamerules$resetButton == null
-            || !this.fzgamerules$resetButton.visible
+            || !this.fzgamerules$resetButton.isVisible()
             || my < getY()
             || my > getY() + getHeight()) {
             return false;

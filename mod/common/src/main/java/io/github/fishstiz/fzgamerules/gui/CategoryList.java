@@ -119,12 +119,12 @@ public class CategoryList extends FZAbstractListWidget<CategoryList.Entry> {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
             if (viewedEntry == this) {
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), HIGHLIGHT_COLOR);
             }
 
-            button.extractRenderState(graphics, mouseX, mouseY, a);
+            button.extractRenderState(graphics);
         }
 
         @Override

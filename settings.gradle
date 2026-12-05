@@ -15,23 +15,13 @@ pluginManagement {
                 includeGroup('fabric-loom')
             }
         }
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = 'Sponge'
-                    url = uri('https://repo.spongepowered.org/repository/maven-public')
-                }
-            }
-            filter {
-                includeGroupAndSubgroups("org.spongepowered")
-            }
-        }
     }
 }
 
 rootProject.name = 'fishstizgamerules'
 
-include(':common', ':fabric', ':neoforge')
+//include(':common', ':fabric', ':neoforge')
+include(':common', ':fabric')
 project(':common').projectDir = file('mod/common')
 project(':fabric').projectDir = file('mod/fabric')
-project(':neoforge').projectDir = file('mod/neoforge')
+//project(':neoforge').projectDir = file('mod/neoforge')
