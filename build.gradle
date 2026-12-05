@@ -17,7 +17,7 @@ publishMods {
     github {
         accessToken = findProperty("GITHUB_TOKEN") ?: ""
         repository = "fishstiz/$mod_id"
-        commitish = "mc/$minecraft_version"
+        commitish = "mc/26.4"
         version = mod_version
         tagName = "v${this.version}"
         displayName = "v${this.version}"
